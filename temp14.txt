@@ -1,0 +1,25 @@
+                  </form>
+                </Card>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* NOTES TAB */}
+        {activeTab === 'Counseling' && (() => {
+          const pLead = pipelineLeads.find(l => l.studentId === student.id);
+          if (!pLead) return (
+            <Card className="flex flex-col items-center justify-center py-12 text-center">
+              <GitBranch className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No Pipeline Record</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">This student doesn't have an associated counseling pipeline entry.</p>
+            </Card>
+          );
+          const stageVariant: Record<string, 'info' | 'warning' | 'success' | 'error'> = {
+            'New Inquiry': 'info', 'Initial Counseling': 'warning', 'Destination Selection': 'info',
+            'Course Shortlisting': 'info', 'University Selection': 'info', 'Application Preparation': 'warning',
+            'Application Started': 'warning', 'Converted': 'success', 'Lost': 'error',
+          };
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="space-y-5">

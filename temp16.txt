@@ -1,0 +1,30 @@
+                      <span className="text-sm text-gray-500 dark:text-gray-400">Target Intake:</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">{pLead.intakeTarget}</span>
+                    </div>
+                  )}
+                  {pLead.academicGoals && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">Academic Goals:</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">{pLead.academicGoals}</span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+              <div className="space-y-6">
+                {pLead.preferredCourses && pLead.preferredCourses.length > 0 && (
+                  <Card className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3">Preferred Courses</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {pLead.preferredCourses.map(c => (
+                        <span key={c} className="text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg font-medium">{c}</span>
+                      ))}
+                    </div>
+                  </Card>
+                )}
+                {pLead.counselorNotes && pLead.counselorNotes.length > 0 && (
+                  <Card className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3">Counselor Notes</h3>
+                    <div className="space-y-2">
+                      {pLead.counselorNotes.map((note, i) => (
+                        <div key={i} className="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900/50 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
+                          {note}

@@ -1,0 +1,300 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { StudentStatus, updateStudentStatus, updateStudentProfile } from '../data/students';
+import { students, applications as applicationsData, payments as paymentsData, visaCases as visaCasesData, leads as pipelineLeads, type PipelineLead } from '../data/mockData';
+import { PageHeader } from '../components/PageHeader';
+import { Card } from '../components/Card';
+import { Badge } from '../components/Badge';
+import { 
+  ArrowLeft, 
+  Edit3, 
+  User, 
+  GraduationCap, 
+  FileText, 
+  Send, 
+  Plane, 
+  Wallet, 
+  StickyNote,
+  Phone,
+  Mail,
+  Globe,
+  UserCheck,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Plus,
+  Trash2,
+  Save,
+  Upload,
+  Check,
+  X,
+  ChevronRight,
+  History,
+  FileCheck,
+  MessageSquare,
+  DollarSign,
+  BookOpen,
+  Target,
+  MapPin,
+  Layers,
+  Calendar,
+  TrendingUp,
+  ArrowRight,
+  GitBranch,
+  Sparkles,
+  Search,
+  Wand2,
+  Download,
+} from 'lucide-react';
+import {
+  testPrepStudents,
+  batches as testPrepBatches,
+  type TestPrepStudent,
+  type TestPrepStudentStatus,
+  type FeeStatus,
+} from '../data/testPrepData';
+
+type EditableStudent = NonNullable<ReturnType<typeof students.find>> & {
+  gpa: string;
+  ieltsScore: string;
+  preferredCountry: string;
+};
+
+type DocStatus = 'Missing' | 'Uploaded' | 'Verified';
+type AppStatus = 'Draft' | 'Submitted' | 'Offer Received' | 'Rejected' | 'Accepted';
+type VisaResult = 'Pending' | 'Approved' | 'Rejected';
+
+interface Document {
+  id: string;
+  name: string;
+  category: string;
+  required: boolean;
+  status: DocStatus;
+  lastUpdated?: string;
+  fileName?: string;
+  uploadedDate?: string;
+  verifiedDate?: string;
+  remarks?: string;
+  verifiedBy?: string;
+}
+
+interface Application {
+  id: string;
+  university: string;
+  course: string;
+  intake: string;
+  country: string;
+  status: AppStatus;
+}
+
+interface Payment {
+  id: string;
+  date: string;
+  amount: number;
+  mode: string;
+  status: string;
+}
+
+interface Note {
+  id: string;
+  text: string;
+  timestamp: string;
+  user: string;
+}
+
+const StudentProfile: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('Overview');
+
+  // --- MOCK DATA & STATE ---
+  
+  // 1. Personal & Academic Info
+  const initialStudent = students.find(s => s.id === id);
+  const [student, setStudent] = useState(initialStudent ? {
+    ...initialStudent,
+    gpa: '3.8',
+    ieltsScore: '7.5',
+    preferredCountry: initialStudent.country || 'UK',
+  } as EditableStudent : null);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [profileDraft, setProfileDraft] = useState<EditableStudent | null>(null);
+
+  if (!student) {
+    return (
+      <div className="space-y-6">
+        <button 
+          onClick={() => navigate('/students')}
+          className="flex items-center text-sm text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 transition-colors duration-200"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          Back to Students
+        </button>
+        <Card className="flex flex-col items-center justify-center py-12 text-center">
+          <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Student Not Found</h2>
+          <p className="text-gray-500 dark:text-gray-400 mt-2 mb-6">The student with ID {id} could not be found in our records.</p>
+          <button 
+            onClick={() => navigate('/students')}
+            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-all"
+          >
+            Return to Student List
+          </button>
+        </Card>
+      </div>
+    );
+  }
+
+  // 2. Documents State
+  const [documents, setDocuments] = useState<Document[]>([
+    { id: '1', name: 'Passport', category: 'Identity Documents', required: true, status: 'Verified', lastUpdated: '2025-01-15', fileName: `passport_${student.name.split(' ')[0].toLowerCase()}.pdf`, uploadedDate: '2025-01-10', verifiedDate: '2025-01-15', verifiedBy: 'Admin' },
+    { id: '2', name: 'Aadhaar', category: 'Identity Documents', required: false, status: 'Missing' },
+    { id: '3', name: '10th Marksheet', category: 'Academic Documents', required: true, status: 'Verified', lastUpdated: '2025-01-12', fileName: '10th_marksheet.pdf', uploadedDate: '2025-01-11', verifiedDate: '2025-01-12', verifiedBy: 'Admin' },
+    { id: '4', name: '12th Marksheet', category: 'Academic Documents', required: true, status: 'Verified', lastUpdated: '2025-01-12', fileName: '12th_marksheet.pdf', uploadedDate: '2025-01-11', verifiedDate: '2025-01-12', verifiedBy: 'Admin' },
+    { id: '5', name: 'Bachelor\'s Transcript', category: 'Academic Documents', required: true, status: 'Uploaded', lastUpdated: '2025-02-01', fileName: 'bachelors_transcript.pdf', uploadedDate: '2025-02-01' },
+    { id: '6', name: 'Degree Certificate', category: 'Academic Documents', required: true, status: 'Missing' },
+    { id: '7', name: 'IELTS Scorecard', category: 'English Test', required: true, status: 'Uploaded', lastUpdated: '2025-02-05', fileName: 'ielts_report.pdf', uploadedDate: '2025-02-05' },
+    { id: '8', name: 'Bank Statement', category: 'Financial Documents', required: true, status: 'Missing' },
+    { id: '9', name: 'SOP', category: 'University Documents', required: true, status: 'Uploaded', lastUpdated: '2025-02-10', fileName: 'sop_v1.docx', uploadedDate: '2025-02-10' },
+    { id: '10', name: 'LOR 1', category: 'University Documents', required: true, status: 'Uploaded', lastUpdated: '2025-02-10', fileName: 'lor_prof_sharma.pdf', uploadedDate: '2025-02-10' },
+    { id: '11', name: 'Offer Letter', category: 'University Documents', required: true, status: 'Missing' },
+    { id: '12', name: 'Visa Application Form', category: 'Visa Documents', required: true, status: 'Missing' },
+  ]);
+  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
+  const [docRemarks, setDocRemarks] = useState('');
+  const [isVerifiedToggle, setIsVerifiedToggle] = useState(false);
+  const [isOcrLoading, setIsOcrLoading] = useState(false);
+
+  // AI Content Assistant
+  const [activeAssistantTab, setActiveAssistantTab] = useState('sop');
+  const [aiAssistantDocType, setAiAssistantDocType] = useState('sop');
+  const [aiDraftPrompt, setAiDraftPrompt] = useState('');
+  const [aiGeneratedText, setAiGeneratedText] = useState('');
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
+
+  const handleGenerateAiContent = () => {
+    setIsAiGenerating(true);
+    setTimeout(() => {
+      let draft = '';
+      if (activeAssistantTab === 'sop') {
+        draft = `[Statement of Purpose Draft for ${student.name}]\n\nI am writing to express my strong intent to pursue my studies in ${student.preferredCountry}. With a strong academic background and a GPA of ${student.gpa}, I am confident in my ability to excel in your esteemed institution.\n\nMy decision to apply to this university stems from its rigorous curriculum and outstanding faculty, which align perfectly with my career aspirations.`;
+      } else {
+        draft = `[Visa Cover Letter for ${student.name}]\n\nTo the Visa Officer,\n\nI am writing to submit my application for a student visa. I have been accepted into a full-time program in ${student.preferredCountry}.\n\nAttached are my financial documents, passport, and university offer letter. I assure you that my sole intent is to complete my education and return to my home country.`;
+      }
+      setAiGeneratedText(draft);
+      setIsAiGenerating(false);
+    }, 2000);
+  };
+
+  // Agreements
+  const [agreements, setAgreements] = useState([
+    { id: '1', title: 'Consulting Services Agreement', status: 'Signed', sentDate: 'Oct 10, 2025', signedDate: 'Oct 12, 2025' },
+    { id: '2', title: 'University Application Authorisation', status: 'Sent', sentDate: 'Nov 01, 2025', signedDate: null }
+  ]);
+  const [isSendingAgreement, setIsSendingAgreement] = useState(false);
+  const handleSendAgreement = () => {
+    setIsSendingAgreement(true);
+    setTimeout(() => {
+      setAgreements([...agreements, { id: Date.now().toString(), title: 'Fee Refund Policy Acknowledgment', status: 'Sent', sentDate: 'Today', signedDate: null }]);
+      setIsSendingAgreement(false);
+    }, 1000);
+  };
+
+  // 3. Applications State
+    if (!selectedDoc) return;
+    setIsOcrLoading(true);
+    setTimeout(() => {
+      setIsOcrLoading(false);
+      setDocRemarks('Extracted via Smart OCR:\nName: John Doe\nExpiry: 2030-10-12\nID: 12345XYZ\nStatus: Details Verified');
+      setIsVerifiedToggle(true);
+    }, 2000);
+  };
+  const initialApplications = applicationsData.filter(app => app.studentId === id);
+  const [applications, setApplications] = useState<Application[]>(initialApplications as Application[]);
+  const [isAppModalOpen, setIsAppModalOpen] = useState(false);
+  const [newApp, setNewApp] = useState<Partial<Application>>({
+    university: '',
+    course: '',
+    intake: 'Fall 2025',
+    country: 'UK',
+    status: 'Draft',
+  });
+
+  // 4. Visa Workflow State
+  const visaStages = [
+    'Documents Verified',
+    'Financial Prepared',
+    'Visa Form Filled',
+    'Appointment Booked',
+    'Interview Done',
+    'Visa Approved'
+  ];
+
+  const [currentVisaStage, setCurrentVisaStage] = useState(1);
+  const [visaAppointmentDate, setVisaAppointmentDate] = useState('2025-08-15');
+  const [visaResult, setVisaResult] = useState<VisaResult>('Pending');
+
+  // Sync with global visa cases
+  useEffect(() => {
+    const saved = localStorage.getItem('kalnet_visa_cases');
+    const allCases = saved ? JSON.parse(saved) : visaCasesData;
+    const studentCase = allCases.find((c: any) => c.studentId === id);
+    
+    if (studentCase) {
+      const stageIndex = visaStages.indexOf(studentCase.currentStage);
+      if (stageIndex !== -1) setCurrentVisaStage(stageIndex);
+      if (studentCase.appointmentDate) setVisaAppointmentDate(studentCase.appointmentDate);
+      if (studentCase.visaResult) setVisaResult(studentCase.visaResult as VisaResult);
+    }
+  }, [id]);
+
+  const updateGlobalVisaState = (updates: any) => {
+    const saved = localStorage.getItem('kalnet_visa_cases');
+    const allCases = saved ? JSON.parse(saved) : visaCasesData;
+    const updatedCases = allCases.map((c: any) => 
+      c.studentId === id ? { ...c, ...updates } : c
+    );
+    localStorage.setItem('kalnet_visa_cases', JSON.stringify(updatedCases));
+  };
+
+  const handleMarkStageComplete = () => {
+    if (currentVisaStage < visaStages.length - 1) {
+      const nextStage = visaStages[currentVisaStage + 1];
+      setCurrentVisaStage(s => s + 1);
+      updateGlobalVisaState({ currentStage: nextStage });
+    }
+  };
+
+  // 5. Finance State
+  const [totalServiceFee] = useState(50000);
+  const initialPayments = paymentsData.filter(p => p.studentId === id);
+  const [payments, setPayments] = useState<Payment[]>(initialPayments.map(p => ({
+    id: p.id,
+    date: p.date,
+    amount: p.amount,
+    mode: 'Bank Transfer',
+    status: p.status === 'Paid' ? 'Success' : 'Pending'
+  })));
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [newPayment, setNewPayment] = useState({ amount: '', mode: 'UPI', status: 'Success' });
+
+  const totalPaid = useMemo(() => payments.reduce((sum, p) => sum + p.amount, 0), [payments]);
+  const pendingAmount = totalServiceFee - totalPaid;
+
+  // 6. Notes State
+  const [notes, setNotes] = useState<Note[]>([
+    { id: '1', text: 'Student is highly motivated and has a strong academic background.', timestamp: '2024-11-20 10:30 AM', user: 'Admin' },
+    { id: '2', text: 'Need to follow up on the degree certificate.', timestamp: '2025-01-10 02:15 PM', user: 'Admin' },
+  ]);
+  const [newNoteText, setNewNoteText] = useState('');
+
+  // 7. Test Preparation State
+  const testPrepStudent = testPrepStudents.find(s => s.studentId === id);
+  const [tpStudent, setTpStudent] = useState<TestPrepStudent | null>(testPrepStudent ? { ...testPrepStudent } : null);
+
+  interface ScoreEntry { id: string; date: string; score: string; notes: string; }
+  const [scoreHistory, setScoreHistory] = useState<ScoreEntry[]>(
+    testPrepStudent?.currentScore
+      ? [{ id: '1', date: '2026-03-01', score: testPrepStudent.currentScore, notes: 'Latest mock test' }]
+      : []

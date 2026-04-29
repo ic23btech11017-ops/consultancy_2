@@ -1,0 +1,100 @@
+          </Card>
+        )}
+
+        {/* AI WRITER TAB */}
+        {activeTab === 'AI Writer' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl">
+            <Card className="col-span-1 space-y-4 h-fit">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center">
+                <Wand2 className="w-5 h-5 mr-2 text-purple-500" /> Content Assistant
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Generate high-quality drafts based on the student's profile context using Gemini 1.5.
+              </p>
+              
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Document Type</label>
+                  <select
+                    value={aiAssistantDocType}
+                    onChange={(e) => setAiAssistantDocType(e.target.value)}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all dark:text-white"
+                  >
+                    <option value="sop">Statement of Purpose</option>
+                    <option value="visa_letter">Visa Cover Letter</option>
+                    <option value="lor">Letter of Recommendation</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Additional Context (Optional)</label>
+                  <textarea
+                    value={aiDraftPrompt}
+                    onChange={(e) => setAiDraftPrompt(e.target.value)}
+                    placeholder="E.g. Highlight their internship at Intel..."
+                    className="w-full h-24 px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all resize-none dark:text-white"
+                  />
+                </div>
+                <button
+                  onClick={handleGenerateAiContent}
+                  disabled={isAiGenerating}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isAiGenerating ? <Search className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  {isAiGenerating ? 'Generating Draft...' : 'Generate AI Draft'}
+                </button>
+              </div>
+            </Card>
+
+            <Card className="col-span-2 min-h-[400px] flex flex-col">
+              <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-3 mb-4">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Generated Draft</h3>
+                {aiGeneratedText && (
+                  <button className="flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors">
+                    <Download className="w-4 h-4 mr-1.5" /> Export
+                  </button>
+                )}
+              </div>
+              
+              {aiGeneratedText ? (
+                <textarea
+                  value={aiGeneratedText}
+                  onChange={(e) => setAiGeneratedText(e.target.value)}
+                  className="flex-1 w-full bg-transparent border-none text-sm text-gray-700 dark:text-gray-300 focus:outline-none resize-none leading-relaxed"
+                />
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center text-gray-400">
+                  <Wand2 className="w-12 h-12 mb-3 text-gray-300 dark:text-gray-700 opacity-50" />
+                  <p>Your generated content will appear here.</p>
+                </div>
+              )}
+            </Card>
+          </div>
+        )}
+
+        {/* TEST PREPARATION TAB */}
+        {activeTab === 'Test Preparation' && (
+          <div className="space-y-6">
+            {tpStudent ? (
+              <>
+                {/* Header with status & referral */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <Badge variant={tpStudent.testType === 'IELTS' ? 'info' : tpStudent.testType === 'PTE' ? 'indigo' : 'warning'}>{tpStudent.testType}</Badge>
+                    <div className="relative group/tpstatus">
+                      <select
+                        value={tpStudent.status}
+                        onChange={(e) => handleTpStatusChange(e.target.value as TestPrepStudentStatus)}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                      >
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Dropped">Dropped</option>
+                      </select>
+                      {getTpStatusBadge(tpStudent.status)}
+                    </div>
+                    {tpStudent.referredToCounseling && <Badge variant="indigo">Referred to Counseling</Badge>}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {tpStudent.status === 'Active' && !tpStudent.referredToCounseling && (
+                      <button onClick={handleReferToCounseling} className="flex items-center px-4 py-2 text-sm font-medium text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-lg transition-colors duration-200">
+                        <ArrowRight className="w-4 h-4 mr-2" />Refer to Counseling

@@ -1,0 +1,20 @@
+            {student.name.split(' ').map(n => n[0]).join('')}
+          </div>
+          <div>
+            <div className="flex items-center space-x-3">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{student.name}</h1>
+              <div className="relative group/status">
+                <select
+                  value={student.status}
+                  onChange={(e) => handleStatusChange(e.target.value as StudentStatus)}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                >
+                  <option value="Active">Active</option>
+                  <option value="Application In Progress">Application In Progress</option>
+                  <option value="Visa In Process">Visa In Process</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                {getStatusBadge(student.status)}
+              </div>
+            </div>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Student ID: {student.id}</p>
